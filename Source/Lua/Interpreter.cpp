@@ -32,7 +32,7 @@ static bool LuaCall(lua_State* L, int nargs, int nresults)
 	lua_insert(L, errfunc);
 	if (lua_pcall(L, nargs, nresults, errfunc) != LUA_OK)
 	{
-		Log::Message(Log::LT_WARNING, "%s", lua_tostring(L, -1));
+		Log::Message(Log::LT_ERROR, "%s", lua_tostring(L, -1));
 		lua_pop(L, 2);
 		return false;
 	}
@@ -90,7 +90,7 @@ bool Interpreter::LoadString(const String& code, const String& name)
 
 	if (luaL_loadbuffer(L, code.c_str(), code.length(), name.c_str()) != 0)
 	{
-		Log::Message(Log::LT_WARNING, "%s", lua_tostring(L, -1));
+		Log::Message(Log::LT_ERROR, "%s", lua_tostring(L, -1));
 		lua_pop(L, 1);
 		return false;
 	}
