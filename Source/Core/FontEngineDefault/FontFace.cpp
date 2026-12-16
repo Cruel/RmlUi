@@ -28,9 +28,10 @@ Style::FontWeight FontFace::GetWeight() const
 	return weight;
 }
 
-FontFaceHandleDefault* FontFace::GetHandle(int size, bool load_default_glyphs)
+FontFaceHandleDefault* FontFace::GetHandle(int logical_size, int raster_size, bool load_default_glyphs)
 {
-	auto it = handles.find(size);
+	const uint64_t key = (uint64_t(uint32_t(logical_size)) << 32) | uint32_t(raster_size);
+	auto it = handles.find(key);
 	if (it != handles.end())
 		return it->second.get();
 
@@ -43,16 +44,16 @@ FontFaceHandleDefault* FontFace::GetHandle(int size, bool load_default_glyphs)
 
 	// Construct and initialise the new handle.
 	auto handle = MakeUnique<FontFaceHandleDefault>();
-	if (!handle->Initialize(face, size, load_default_glyphs))
+	if (!handle->Initialize(face, logical_size, raster_size, load_default_glyphs))
 	{
-		handles[size] = nullptr;
+		handles[key] = nullptr;
 		return nullptr;
 	}
 
 	FontFaceHandleDefault* result = handle.get();
 
 	// Save the new handle to the font face
-	handles[size] = std::move(handle);
+	handles[key] = std::move(handle);
 
 	return result;
 }

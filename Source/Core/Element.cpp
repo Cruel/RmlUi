@@ -3076,6 +3076,16 @@ void Element::DirtyFontFaceRecursive()
 		GetChild(i)->DirtyFontFaceRecursive();
 }
 
+void Element::DirtyFontFaceRasterRecursive()
+{
+	meta->style.DirtyFontFaceHandle();
+	meta->computed_values.font_face_handle(0);
+
+	const int num_children = GetNumChildren(true);
+	for (int i = 0; i < num_children; ++i)
+		GetChild(i)->DirtyFontFaceRasterRecursive();
+}
+
 void Element::ClampScrollOffset()
 {
 	const Vector2f new_scroll_offset = {

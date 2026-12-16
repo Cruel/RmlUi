@@ -183,7 +183,8 @@ void LogMissingFontFace(Element* element)
 RMLUI_RTTI_Define(ElementText)
 
 ElementText::ElementText(const String& tag) :
-	Element(tag), colour(255, 255, 255), opacity(1), font_handle_version(0), geometry_dirty(true), dirty_layout_on_change(true),
+	Element(tag), colour(255, 255, 255), opacity(1), font_handle_version(0), generated_font_face_handle(0), geometry_dirty(true),
+	dirty_layout_on_change(true),
 	generated_decoration(Style::TextDecoration::None), decoration_property(Style::TextDecoration::None), font_effects_dirty(true),
 	font_effects_handle(0)
 {}
@@ -213,6 +214,12 @@ void ElementText::OnRender()
 	FontFaceHandle font_face_handle = GetFontFaceHandle();
 	if (font_face_handle == 0)
 		return;
+	if (font_face_handle != generated_font_face_handle)
+	{
+		generated_font_face_handle = font_face_handle;
+		font_effects_dirty = true;
+		geometry_dirty = true;
+	}
 
 	RenderManager& render_manager = GetContext()->GetRenderManager();
 

@@ -47,7 +47,8 @@ FontProvider& FontProvider::Get()
 	return *g_font_provider;
 }
 
-FontFaceHandleDefault* FontProvider::GetFontFaceHandle(const String& family, Style::FontStyle style, Style::FontWeight weight, int size)
+FontFaceHandleDefault* FontProvider::GetFontFaceHandle(
+	const String& family, Style::FontStyle style, Style::FontWeight weight, int size, float raster_scale)
 {
 	RMLUI_ASSERTMSG(family == StringUtilities::ToLower(family), "Font family name must be converted to lowercase before entering here.");
 
@@ -57,7 +58,8 @@ FontFaceHandleDefault* FontProvider::GetFontFaceHandle(const String& family, Sty
 	if (it == families.end())
 		return nullptr;
 
-	return it->second->GetFaceHandle(style, weight, size);
+	const int raster_size = Math::Max(1, Math::RoundToInteger(float(size) * raster_scale));
+	return it->second->GetFaceHandle(style, weight, size, raster_size);
 }
 
 int FontProvider::CountFallbackFontFaces()
@@ -65,12 +67,12 @@ int FontProvider::CountFallbackFontFaces()
 	return (int)Get().fallback_font_faces.size();
 }
 
-FontFaceHandleDefault* FontProvider::GetFallbackFontFace(int index, int font_size)
+FontFaceHandleDefault* FontProvider::GetFallbackFontFace(int index, int logical_font_size, int raster_font_size)
 {
 	auto& faces = FontProvider::Get().fallback_font_faces;
 
 	if (index >= 0 && index < (int)faces.size())
-		return faces[index]->GetHandle(font_size, false);
+		return faces[index]->GetHandle(logical_font_size, raster_font_size, false);
 
 	return nullptr;
 }

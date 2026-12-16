@@ -18,11 +18,15 @@ public:
 	FontFaceHandleDefault();
 	~FontFaceHandleDefault();
 
-	bool Initialize(FontFaceHandleFreetype face, int font_size, bool load_default_glyphs);
+	bool Initialize(FontFaceHandleFreetype face, int logical_font_size, int raster_font_size, bool load_default_glyphs);
 
 	const FontMetrics& GetFontMetrics() const;
 
 	const FontGlyphMap& GetGlyphs() const;
+	const FontGlyphMap& GetRasterGlyphs() const;
+	float GetRasterToLogicalScale() const;
+	int GetLogicalFontSize() const;
+	int GetRasterFontSize() const;
 
 	/// Returns the width a string will take up if rendered with this handle.
 	/// @param[in] string The string to measure.
@@ -90,6 +94,7 @@ private:
 	bool GenerateLayer(FontFaceLayer* layer);
 
 	FontGlyphMap glyphs;
+	FontGlyphMap raster_glyphs;
 
 	struct EffectLayerPair {
 		const FontEffect* font_effect;
@@ -120,6 +125,7 @@ private:
 	LayerConfigurationList layer_configurations;
 
 	FontMetrics metrics;
+	int raster_font_size = 0;
 
 	FontFaceHandleFreetype ft_face;
 };

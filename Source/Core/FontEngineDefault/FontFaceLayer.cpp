@@ -27,7 +27,8 @@ bool FontFaceLayer::Generate(const FontFaceHandleDefault* handle, const FontFace
 		textures_ptr = &textures_owned;
 	}
 
-	const FontGlyphMap& glyphs = handle->GetGlyphs();
+	const FontGlyphMap& glyphs = handle->GetRasterGlyphs();
+	raster_to_logical_scale = handle->GetRasterToLogicalScale();
 
 	// Generate the new layout.
 	if (clone)

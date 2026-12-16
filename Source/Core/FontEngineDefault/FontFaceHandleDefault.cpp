@@ -13,6 +13,7 @@ namespace Rml {
 
 static constexpr char32_t KerningCache_AsciiSubsetBegin = 32;
 static constexpr char32_t KerningCache_AsciiSubsetLast = 126;
+static int next_font_handle_version = 1;
 
 FontFaceHandleDefault::FontFaceHandleDefault()
 {
@@ -27,14 +28,22 @@ FontFaceHandleDefault::~FontFaceHandleDefault()
 	layers.clear();
 }
 
-bool FontFaceHandleDefault::Initialize(FontFaceHandleFreetype face, int font_size, bool load_default_glyphs)
+bool FontFaceHandleDefault::Initialize(FontFaceHandleFreetype face, int logical_font_size, int raster_size, bool load_default_glyphs)
 {
 	ft_face = face;
+	raster_font_size = raster_size;
+	version = next_font_handle_version++;
 
 	RMLUI_ASSERTMSG(layer_configurations.empty(), "Initialize must only be called once.");
 
-	if (!FreeType::InitialiseFaceHandle(ft_face, font_size, glyphs, metrics, load_default_glyphs))
+	if (!FreeType::InitialiseFaceHandle(ft_face, logical_font_size, glyphs, metrics, load_default_glyphs))
 		return false;
+	if (raster_font_size != logical_font_size)
+	{
+		FontMetrics raster_metrics;
+		if (!FreeType::InitialiseFaceHandle(ft_face, raster_font_size, raster_glyphs, raster_metrics, load_default_glyphs))
+			return false;
+	}
 
 	has_kerning = FreeType::HasKerning(ft_face);
 	FillKerningPairCache();
@@ -54,6 +63,26 @@ const FontMetrics& FontFaceHandleDefault::GetFontMetrics() const
 const FontGlyphMap& FontFaceHandleDefault::GetGlyphs() const
 {
 	return glyphs;
+}
+
+const FontGlyphMap& FontFaceHandleDefault::GetRasterGlyphs() const
+{
+	return raster_font_size == metrics.size ? glyphs : raster_glyphs;
+}
+
+float FontFaceHandleDefault::GetRasterToLogicalScale() const
+{
+	return float(metrics.size) / float(raster_font_size);
+}
+
+int FontFaceHandleDefault::GetLogicalFontSize() const
+{
+	return metrics.size;
+}
+
+int FontFaceHandleDefault::GetRasterFontSize() const
+{
+	return raster_font_size;
 }
 
 int FontFaceHandleDefault::GetStringWidth(StringView string, const TextShapingContext& text_shaping_context, Character prior_character)
@@ -165,7 +194,7 @@ bool FontFaceHandleDefault::GenerateLayerTexture(Vector<byte>& texture_data, Vec
 		return false;
 	}
 
-	return it->layer->GenerateTexture(texture_data, texture_dimensions, texture_id, glyphs);
+	return it->layer->GenerateTexture(texture_data, texture_dimensions, texture_id, GetRasterGlyphs());
 }
 
 int FontFaceHandleDefault::GenerateString(RenderManager& render_manager, TexturedMeshList& mesh_list, StringView string, const Vector2f position,
@@ -277,8 +306,16 @@ int FontFaceHandleDefault::GetVersion() const
 
 bool FontFaceHandleDefault::AppendGlyph(Character character)
 {
-	bool result = FreeType::AppendGlyph(ft_face, metrics.size, character, glyphs);
-	return result;
+	if (!FreeType::AppendGlyph(ft_face, metrics.size, character, glyphs))
+		return false;
+	if (raster_font_size == metrics.size)
+		return true;
+	if (!FreeType::AppendGlyph(ft_face, raster_font_size, character, raster_glyphs))
+	{
+		glyphs.erase(character);
+		return false;
+	}
+	return true;
 }
 
 void FontFaceHandleDefault::FillKerningPairCache()
@@ -367,7 +404,7 @@ const FontGlyph* FontFaceHandleDefault::GetOrAppendGlyph(Character& character, b
 			const int num_fallback_faces = FontProvider::CountFallbackFontFaces();
 			for (int i = 0; i < num_fallback_faces; i++)
 			{
-				FontFaceHandleDefault* fallback_face = FontProvider::GetFallbackFontFace(i, metrics.size);
+				FontFaceHandleDefault* fallback_face = FontProvider::GetFallbackFontFace(i, metrics.size, raster_font_size);
 				if (!fallback_face || fallback_face == this)
 					continue;
 
@@ -379,6 +416,12 @@ const FontGlyph* FontFaceHandleDefault::GetOrAppendGlyph(Character& character, b
 					it_glyph = pair.first;
 					if (pair.second)
 						is_layers_dirty = true;
+					if (raster_font_size != metrics.size)
+					{
+						auto raster_it = fallback_face->GetRasterGlyphs().find(character);
+						if (raster_it != fallback_face->GetRasterGlyphs().end())
+							raster_glyphs.emplace(character, raster_it->second.WeakCopy());
+					}
 					break;
 				}
 			}

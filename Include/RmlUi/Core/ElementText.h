@@ -91,6 +91,7 @@ private:
 	float opacity;
 
 	int font_handle_version;
+	FontFaceHandle generated_font_face_handle;
 
 	bool geometry_dirty : 1;
 

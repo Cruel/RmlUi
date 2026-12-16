@@ -34,6 +34,12 @@ FontFaceHandle FontEngineInterface::GetFontFaceHandle(const String& /*family*/, 
 	return 0;
 }
 
+FontFaceHandle FontEngineInterface::GetFontFaceHandle(const String& family, Style::FontStyle style, Style::FontWeight weight, int size,
+	float /*raster_scale*/)
+{
+	return GetFontFaceHandle(family, style, weight, size);
+}
+
 FontEffectsHandle FontEngineInterface::PrepareFontEffects(FontFaceHandle /*handle*/, const FontEffectList& /*font_effects*/)
 {
 	return 0;

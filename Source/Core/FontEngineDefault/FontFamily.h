@@ -23,7 +23,7 @@ public:
 	/// @param[in] weight The weight of the desired handle.
 	/// @param[in] size The size of the desired handle, in points.
 	/// @return A valid handle if a matching (or closely matching) font face was found, nullptr otherwise.
-	FontFaceHandleDefault* GetFaceHandle(Style::FontStyle style, Style::FontWeight weight, int size);
+	FontFaceHandleDefault* GetFaceHandle(Style::FontStyle style, Style::FontWeight weight, int logical_size, int raster_size);
 
 	/// Adds a new face to the family.
 	/// @param[in] ft_face The previously loaded FreeType face.

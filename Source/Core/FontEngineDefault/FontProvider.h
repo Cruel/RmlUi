@@ -33,7 +33,8 @@ public:
 	/// @param[in] weight The weight of the desired font handle.
 	/// @param[in] size The size of desired handle, in points.
 	/// @return A valid handle if a matching (or closely matching) font face was found, nullptr otherwise.
-	static FontFaceHandleDefault* GetFontFaceHandle(const String& family, Style::FontStyle style, Style::FontWeight weight, int size);
+	static FontFaceHandleDefault* GetFontFaceHandle(
+		const String& family, Style::FontStyle style, Style::FontWeight weight, int size, float raster_scale = 1.f);
 
 	/// Adds a new font face to the database. The face's family, style and weight will be determined from the face itself.
 	static bool LoadFontFace(const String& file_name, int face_index, bool fallback_face, Style::FontWeight weight = Style::FontWeight::Auto);
@@ -50,7 +51,7 @@ public:
 	static int CountFallbackFontFaces();
 
 	/// Return a font face handle with the given index, at the given font size.
-	static FontFaceHandleDefault* GetFallbackFontFace(int index, int font_size);
+	static FontFaceHandleDefault* GetFallbackFontFace(int index, int logical_font_size, int raster_font_size);
 
 	/// Releases resources owned by sized font faces, including their textures and rendered glyphs.
 	static void ReleaseFontResources();

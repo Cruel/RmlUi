@@ -124,6 +124,8 @@ public:
 
 	// Sets a single property as dirty.
 	void DirtyProperty(PropertyId id);
+	/// Marks only the resolved font face handle dirty, preserving computed logical metrics.
+	void DirtyFontFaceHandle();
 	/// Dirties all properties with any of the given units (OR-ed together) on the current element (*not* recursive).
 	void DirtyPropertiesWithUnits(Units units);
 	/// Dirties all properties with any of the given units (OR-ed together) on the current element and recursively on all children.
@@ -243,6 +245,7 @@ private:
 #ifdef RMLUI_MATH_EXPRESSIONS
 	UniquePtr<UnorderedMap<PropertyId, Units>> resolved_unit_dependencies;
 #endif
+	bool font_face_handle_dirty = false;
 };
 
 } // namespace Rml

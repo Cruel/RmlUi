@@ -435,6 +435,20 @@ void ReleaseFontResources()
 		name_context.second->Update();
 }
 
+void ReleaseFontRasterResources()
+{
+	if (!font_interface)
+		return;
+
+	for (const auto& name_context : core_data->contexts)
+		name_context.second->GetRootElement()->DirtyFontFaceRasterRecursive();
+
+	font_interface->ReleaseFontResources();
+
+	for (const auto& name_context : core_data->contexts)
+		name_context.second->Update();
+}
+
 void ReleaseRenderManagers()
 {
 	auto& contexts = core_data->contexts;

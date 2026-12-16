@@ -888,7 +888,7 @@ void ElementStyle::DirtyPropertiesWithUnitsRecursive(Units units)
 
 bool ElementStyle::AnyPropertiesDirty() const
 {
-	return !dirty_properties.Empty() || !dirty_variables.empty() || !dirty_var_shorthands.empty();
+	return font_face_handle_dirty || !dirty_properties.Empty() || !dirty_variables.empty() || !dirty_var_shorthands.empty();
 }
 
 const Property* ElementStyle::ResolveKeyFrameProperty(PropertyId id, const Property* property, const PropertyDictionary& block_properties,
@@ -920,6 +920,11 @@ void ElementStyle::Initialize()
 void ElementStyle::Shutdown()
 {
 	element_style_data.Shutdown();
+}
+
+void ElementStyle::DirtyFontFaceHandle()
+{
+	font_face_handle_dirty = true;
 }
 
 void ElementStyle::DirtyProperty(PropertyId id)
@@ -1037,7 +1042,7 @@ PropertyIdSet ElementStyle::ComputeValues(Style::ComputedValues& values, const S
 		values.line_height(line_height_before);
 	}
 
-	bool dirty_font_face_handle = false;
+	bool dirty_font_face_handle = font_face_handle_dirty;
 
 	for (auto it = Iterate(); !it.AtEnd(); ++it)
 	{
@@ -1077,8 +1082,9 @@ PropertyIdSet ElementStyle::ComputeValues(Style::ComputedValues& values, const S
 	if (dirty_font_face_handle)
 	{
 		RMLUI_ZoneScopedN("FontFaceHandle");
-		values.font_face_handle(
-			GetFontEngineInterface()->GetFontFaceHandle(values.font_family(), values.font_style(), values.font_weight(), (int)values.font_size()));
+		const float font_raster_scale = (element->GetContext() ? element->GetContext()->GetFontRasterScale() : 1.f);
+		values.font_face_handle(GetFontEngineInterface()->GetFontFaceHandle(
+			values.font_family(), values.font_style(), values.font_weight(), (int)values.font_size(), font_raster_scale));
 	}
 
 	// Next, pass inheritable dirty properties onto our children
@@ -1104,6 +1110,7 @@ PropertyIdSet ElementStyle::ComputeValues(Style::ComputedValues& values, const S
 	dirty_properties.Clear();
 	dirty_variables.clear();
 	dirty_var_shorthands.clear();
+	font_face_handle_dirty = false;
 	return result;
 }
 

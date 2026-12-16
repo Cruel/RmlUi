@@ -54,7 +54,8 @@ public:
 
 		// Generate the geometry for the character.
 		Mesh& mesh = mesh_list[box.texture_index].mesh;
-		MeshUtilities::GenerateQuad(mesh, (position + box.origin).Round(), box.dimensions, colour, box.texcoords[0], box.texcoords[1]);
+		MeshUtilities::GenerateQuad(mesh, position + box.origin * raster_to_logical_scale,
+			box.dimensions * raster_to_logical_scale, colour, box.texcoords[0], box.texcoords[1]);
 	}
 
 	/// Returns the effect used to generate the layer.
@@ -92,6 +93,7 @@ private:
 	TextureLayout texture_layout;
 	CharacterMap character_boxes;
 	Colourb colour;
+	float raster_to_logical_scale = 1.f;
 };
 
 } // namespace Rml

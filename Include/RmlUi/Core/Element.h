@@ -680,6 +680,7 @@ private:
 
 	void OnDpRatioChangeRecursive();
 	void DirtyFontFaceRecursive();
+	void DirtyFontFaceRasterRecursive();
 
 	void ClampScrollOffset();
 	void ClampScrollOffsetRecursive();
@@ -794,6 +795,7 @@ private:
 	friend class Rml::LayoutEngine;
 	friend class Rml::ElementScroll;
 	friend RMLUICORE_API void Rml::ReleaseFontResources();
+	friend RMLUICORE_API void Rml::ReleaseFontRasterResources();
 };
 
 } // namespace Rml

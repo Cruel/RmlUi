@@ -18,6 +18,7 @@
 #include "StreamFile.h"
 #include <algorithm>
 #include <clocale>
+#include <cmath>
 #include <iterator>
 #include <limits>
 
@@ -201,6 +202,20 @@ void Context::SetTextScaleFactor(float scale)
 float Context::GetTextScaleFactor() const
 {
 	return text_scale_factor;
+}
+
+void Context::SetFontRasterScale(float scale)
+{
+	if (scale > 0.f && std::isfinite(scale) && font_raster_scale != scale)
+	{
+		font_raster_scale = scale;
+		root->DirtyFontFaceRasterRecursive();
+	}
+}
+
+float Context::GetFontRasterScale() const
+{
+	return font_raster_scale;
 }
 
 void Context::SetDensityIndependentPixelRatio(float dp_ratio)

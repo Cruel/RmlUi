@@ -2,6 +2,6 @@
 #define RMLUI_CORE_NOVELTEAPATCH_H
 
 // Repository patch marker for NovelTea's presentation extensions.
-#define RMLUI_NOVELTEA_PATCH_REVISION "6a-feature-calc-presentation-1"
+#define RMLUI_NOVELTEA_PATCH_REVISION "6b-feature-calc-font-raster-1"
 
 #endif

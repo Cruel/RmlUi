@@ -34,7 +34,13 @@ bool FontEngineInterfaceDefault::LoadFontFace(Span<const byte> data, int face_in
 
 FontFaceHandle FontEngineInterfaceDefault::GetFontFaceHandle(const String& family, Style::FontStyle style, Style::FontWeight weight, int size)
 {
-	auto handle = FontProvider::GetFontFaceHandle(family, style, weight, size);
+	return GetFontFaceHandle(family, style, weight, size, 1.f);
+}
+
+FontFaceHandle FontEngineInterfaceDefault::GetFontFaceHandle(
+	const String& family, Style::FontStyle style, Style::FontWeight weight, int size, float raster_scale)
+{
+	auto handle = FontProvider::GetFontFaceHandle(family, style, weight, size, raster_scale);
 	return reinterpret_cast<FontFaceHandle>(handle);
 }
 

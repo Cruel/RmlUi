@@ -62,6 +62,13 @@ public:
 	/// @return The current text scale factor of the context.
 	float GetTextScaleFactor() const;
 
+	/// Changes the scale factor used only when rasterizing font resources.
+	/// @param[in] scale The new font raster scale of the context.
+	void SetFontRasterScale(float scale);
+	/// Returns the scale factor used only when rasterizing font resources.
+	/// @return The current font raster scale of the context.
+	float GetFontRasterScale() const;
+
 	/// Changes the ratio of the 'dp' unit to the 'px' unit.
 	/// @param[in] dp_ratio The new density-independent pixel ratio of the context.
 	void SetDensityIndependentPixelRatio(float dp_ratio);
@@ -318,6 +325,7 @@ private:
 	Vector2i media_query_dimensions;
 	bool has_media_query_dimensions = false;
 	float text_scale_factor = 1.f;
+	float font_raster_scale = 1.f;
 	float density_independent_pixel_ratio = 1.f;
 	String documents_base_tag = "body";
 
