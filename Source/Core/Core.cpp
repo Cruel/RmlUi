@@ -350,6 +350,11 @@ bool LoadFontFace(Span<const byte> data, const String& family, Style::FontStyle 
 	return font_interface->LoadFontFace(data, face_index, family, style, weight, fallback_face);
 }
 
+bool SetFallbackFontFamilies(const StringList& families)
+{
+	return font_interface->SetFallbackFontFamilies(families);
+}
+
 void RegisterPlugin(Plugin* plugin)
 {
 	if (initialised)

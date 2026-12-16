@@ -34,6 +34,9 @@ public:
 	/// @return A result flag and a pointer to the new font face on success.
 	AddFaceResult AddFace(FontFaceHandleFreetype ft_face, Style::FontStyle style, Style::FontWeight weight, UniquePtr<byte[]>& face_memory);
 
+	/// Appends all loaded faces in this family to an ordered fallback list.
+	void AppendFaces(Vector<FontFace*>& faces) const;
+
 	/// Releases resources owned by sized font faces, including their textures and rendered glyphs.
 	void ReleaseFontResources();
 

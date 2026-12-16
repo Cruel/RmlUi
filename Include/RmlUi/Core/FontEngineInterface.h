@@ -58,6 +58,9 @@ public:
 	virtual bool LoadFontFace(Span<const byte> data, int face_index, const String& family, Style::FontStyle style, Style::FontWeight weight,
 		bool fallback_face);
 
+	/// Called by RmlUi when the ordered set of already-loaded fallback font families should be replaced.
+	virtual bool SetFallbackFontFamilies(const StringList& families);
+
 	/// Called by RmlUi when a font configuration is resolved for an element. Should return a handle that
 	/// can later be used to resolve properties of the face, and generate string geometry to be rendered.
 	/// @param[in] family The family of the desired font handle.

@@ -62,6 +62,21 @@ FontFaceHandleDefault* FontProvider::GetFontFaceHandle(
 	return it->second->GetFaceHandle(style, weight, size, raster_size);
 }
 
+bool FontProvider::SetFallbackFontFamilies(const StringList& families)
+{
+	auto& provider = Get();
+	FontFaceList fallback_faces;
+	for (const String& family : families)
+	{
+		auto it = provider.font_families.find(StringUtilities::ToLower(family));
+		if (it == provider.font_families.end())
+			return false;
+		it->second->AppendFaces(fallback_faces);
+	}
+	provider.fallback_font_faces = std::move(fallback_faces);
+	return true;
+}
+
 int FontProvider::CountFallbackFontFaces()
 {
 	return (int)Get().fallback_font_faces.size();

@@ -68,6 +68,12 @@ auto FontFamily::AddFace(FontFaceHandleFreetype ft_face, Style::FontStyle style,
 	return result;
 }
 
+void FontFamily::AppendFaces(Vector<FontFace*>& faces) const
+{
+	for (const auto& entry : font_faces)
+		faces.push_back(entry.face.get());
+}
+
 void FontFamily::ReleaseFontResources()
 {
 	for (auto& entry : font_faces)

@@ -47,6 +47,9 @@ public:
 	static bool LoadFontFace(Span<const byte> data, int face_index, const String& font_family, Style::FontStyle style, Style::FontWeight weight,
 		bool fallback_face);
 
+	/// Replaces the ordered fallback list using all loaded faces in the given families.
+	static bool SetFallbackFontFamilies(const StringList& families);
+
 	/// Return the number of fallback font faces.
 	static int CountFallbackFontFaces();
 

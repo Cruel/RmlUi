@@ -32,6 +32,11 @@ bool FontEngineInterfaceDefault::LoadFontFace(Span<const byte> data, int face_in
 	return FontProvider::LoadFontFace(data, face_index, font_family, style, weight, fallback_face);
 }
 
+bool FontEngineInterfaceDefault::SetFallbackFontFamilies(const StringList& families)
+{
+	return FontProvider::SetFallbackFontFamilies(families);
+}
+
 FontFaceHandle FontEngineInterfaceDefault::GetFontFaceHandle(const String& family, Style::FontStyle style, Style::FontWeight weight, int size)
 {
 	return GetFontFaceHandle(family, style, weight, size, 1.f);
