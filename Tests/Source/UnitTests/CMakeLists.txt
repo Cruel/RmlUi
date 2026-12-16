@@ -56,7 +56,10 @@ target_link_libraries(${TARGET_NAME} PRIVATE
 )
 
 if(RMLUI_LUA_BINDINGS)
-	target_sources(${TARGET_NAME} PRIVATE LuaEventListener.cpp)
+	target_sources(${TARGET_NAME} PRIVATE
+		LuaEventListener.cpp
+		LuaPlugin.cpp
+	)
 	target_link_libraries(${TARGET_NAME} PRIVATE rmlui_lua)
 endif()
 
