@@ -50,18 +50,20 @@ namespace {
 			switch (node->unit)
 			{
 			case Unit::PX:
+				value *= context.length_scale_factor;
+				break;
 			case Unit::NUMBER:
 			case Unit::X: break;
 			case Unit::DP:
-				value *= context.dp_ratio;
+				value *= context.dp_ratio * context.length_scale_factor;
 				unit = Unit::PX;
 				break;
 			case Unit::VW:
-				value *= context.viewport_dimensions.x * .01f;
+				value *= context.viewport_dimensions.x * .01f * context.length_scale_factor;
 				unit = Unit::PX;
 				break;
 			case Unit::VH:
-				value *= context.viewport_dimensions.y * .01f;
+				value *= context.viewport_dimensions.y * .01f * context.length_scale_factor;
 				unit = Unit::PX;
 				break;
 			case Unit::EM:
@@ -77,7 +79,7 @@ namespace {
 			case Unit::MM:
 			case Unit::PT:
 			case Unit::PC:
-				value = PhysicalToPx(value, node->unit, context.dp_ratio);
+				value = PhysicalToPx(value, node->unit, context.dp_ratio) * context.length_scale_factor;
 				unit = Unit::PX;
 				break;
 			case Unit::DEG:

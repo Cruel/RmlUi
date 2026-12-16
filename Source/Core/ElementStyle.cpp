@@ -951,6 +951,7 @@ PropertyIdSet ElementStyle::ComputeValues(Style::ComputedValues& values, const S
 	Property property_storage;
 	const float font_size_before = values.font_size();
 	const Style::LineHeight line_height_before = values.line_height();
+	const float text_scale_factor = (element->GetContext() ? element->GetContext()->GetTextScaleFactor() : 1.f);
 
 	// The next flag is just a small optimization, if the element was just created we don't need to copy all the default values.
 	if (!values_are_default_initialized)
@@ -986,10 +987,12 @@ PropertyIdSet ElementStyle::ComputeValues(Style::ComputedValues& values, const S
 			variable_dependencies.clear();
 			property = ResolveVariables(PropertyId::FontSize, property, variable_dependencies, property_storage);
 			if (property)
-				values.font_size(ComputeFontsize(property, values, parent_values, document_values, dp_ratio, vp_dimensions));
+				values.font_size(ComputeFontsize(property, values, parent_values, document_values, dp_ratio, vp_dimensions, text_scale_factor));
 		}
 		else if (parent_values)
 			values.font_size(parent_values->font_size());
+		else
+			values.font_size(DefaultComputedValues().font_size() * text_scale_factor);
 
 		if (font_size_before != values.font_size())
 		{
@@ -1013,7 +1016,7 @@ PropertyIdSet ElementStyle::ComputeValues(Style::ComputedValues& values, const S
 			variable_dependencies.clear();
 			property = ResolveVariables(PropertyId::LineHeight, property, variable_dependencies, property_storage);
 			if (property)
-				values.line_height(ComputeLineHeight(property, font_size, document_font_size, dp_ratio, vp_dimensions));
+				values.line_height(ComputeLineHeight(property, font_size, document_font_size, dp_ratio, vp_dimensions, text_scale_factor));
 		}
 		else if (parent_values)
 		{

@@ -3065,8 +3065,10 @@ void Element::OnDpRatioChangeRecursive()
 
 void Element::DirtyFontFaceRecursive()
 {
-	// Dirty the font size to force the element to update the face handle during the next Update(), and update any existing text geometry.
+	// Dirty the font size and line height to force the element to update the face handle during the next Update(), and update any existing text
+	// geometry.
 	meta->style.DirtyProperty(PropertyId::FontSize);
+	meta->style.DirtyProperty(PropertyId::LineHeight);
 	meta->computed_values.font_face_handle(0);
 
 	const int num_children = GetNumChildren(true);

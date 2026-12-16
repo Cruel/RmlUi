@@ -88,7 +88,7 @@ float ComputeAngle(NumericValue value)
 }
 
 float ComputeFontsize(const Property* property, const Style::ComputedValues& values, const Style::ComputedValues* parent_values,
-	const Style::ComputedValues* document_values, float dp_ratio, Vector2f vp_dimensions)
+	const Style::ComputedValues* document_values, float dp_ratio, Vector2f vp_dimensions, float text_scale_factor)
 {
 #ifdef RMLUI_MATH_EXPRESSIONS
 	if (property->unit == Unit::CALCULATION)
@@ -98,6 +98,7 @@ float ComputeFontsize(const Property* property, const Style::ComputedValues& val
 			(!document_values || &values == document_values) ? DefaultComputedValues().font_size() : document_values->font_size();
 		CalculationResolverContext context{values.font_size(), parent_font_size, root_font_size, values.line_height().value, vp_dimensions, dp_ratio,
 			property->definition ? property->definition->GetRelativeTarget() : RelativeTarget::ParentFontSize};
+		context.length_scale_factor = text_scale_factor;
 		ResolvedCalculation resolved;
 		const CalculationPtr calculation = property->value.Get<CalculationPtr>();
 		if (calculation && ResolveCalculation(*calculation, context, resolved) && resolved.is_constant && resolved.unit == Unit::PX)
@@ -125,7 +126,7 @@ float ComputeFontsize(const Property* property, const Style::ComputedValues& val
 		case Unit::REM:
 			// If the current element is a document, the rem unit is relative to the default size.
 			if (!document_values || &values == document_values)
-				return value.number * DefaultComputedValues().font_size();
+				return value.number * DefaultComputedValues().font_size() * text_scale_factor;
 
 			// Otherwise it is relative to the document font size.
 			return value.number * document_values->font_size();
@@ -134,7 +135,7 @@ float ComputeFontsize(const Property* property, const Style::ComputedValues& val
 	}
 
 	// Font-relative lengths handled above, other lengths should be handled as normal.
-	return ComputeLength(value, 0.f, 0.f, dp_ratio, vp_dimensions);
+	return ComputeLength(value, 0.f, 0.f, dp_ratio, vp_dimensions) * text_scale_factor;
 }
 
 bool ComputeDefiniteLength(const Property* property, float font_size, float document_font_size, float dp_ratio, Vector2f vp_dimensions, float& result)
@@ -205,13 +206,15 @@ Style::Clip ComputeClip(const Property* property)
 	return Style::Clip();
 }
 
-Style::LineHeight ComputeLineHeight(const Property* property, float font_size, float document_font_size, float dp_ratio, Vector2f vp_dimensions)
+Style::LineHeight ComputeLineHeight(
+	const Property* property, float font_size, float document_font_size, float dp_ratio, Vector2f vp_dimensions, float text_scale_factor)
 {
 #ifdef RMLUI_MATH_EXPRESSIONS
 	if (property->unit == Unit::CALCULATION)
 	{
 		CalculationResolverContext context{font_size, font_size, document_font_size, 0.f, vp_dimensions, dp_ratio,
 			property->definition ? property->definition->GetRelativeTarget() : RelativeTarget::FontSize};
+		context.length_scale_factor = text_scale_factor;
 		ResolvedCalculation resolved;
 		const CalculationPtr calculation = property->value.Get<CalculationPtr>();
 		if (calculation && ResolveCalculation(*calculation, context, resolved) && resolved.is_constant)
@@ -227,6 +230,8 @@ Style::LineHeight ComputeLineHeight(const Property* property, float font_size, f
 	if (Any(property->unit & Unit::LENGTH))
 	{
 		float value = ComputeLength(property->GetNumericValue(), font_size, document_font_size, dp_ratio, vp_dimensions);
+		if (property->unit != Unit::EM && property->unit != Unit::REM)
+			value *= text_scale_factor;
 		return Style::LineHeight(value, Style::LineHeight::Length, value);
 	}
 

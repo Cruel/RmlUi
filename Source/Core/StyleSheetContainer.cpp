@@ -29,8 +29,10 @@ bool StyleSheetContainer::UpdateCompiledStyleSheet(const Context* context)
 	RMLUI_ZoneScoped;
 
 	const float dp_ratio = context->GetDensityIndependentPixelRatio();
-	const Vector2i vp_dimensions_i(context->GetDimensions());
-	const Vector2f vp_dimensions(vp_dimensions_i);
+	const Vector2i layout_dimensions_i(context->GetDimensions());
+	const Vector2f layout_dimensions(layout_dimensions_i);
+	const Vector2i media_dimensions_i(context->GetMediaQueryDimensions());
+	const Vector2f media_dimensions(media_dimensions_i);
 
 	Vector<int> new_active_media_block_indices;
 
@@ -47,7 +49,7 @@ bool StyleSheetContainer::UpdateCompiledStyleSheet(const Context* context)
 		resolver_context.font_size = font_size;
 		resolver_context.parent_font_size = font_size;
 		resolver_context.document_font_size = font_size;
-		resolver_context.viewport_dimensions = vp_dimensions;
+		resolver_context.viewport_dimensions = layout_dimensions;
 		resolver_context.dp_ratio = dp_ratio;
 		ResolvedCalculation resolved;
 		if (!ResolveCalculation(*calculation, resolver_context, resolved) || !resolved.is_constant)
@@ -86,60 +88,60 @@ bool StyleSheetContainer::UpdateCompiledStyleSheet(const Context* context)
 			switch (id)
 			{
 			case MediaQueryId::Width:
-				if (!values_equal(float(vp_dimensions.x),
+				if (!values_equal(float(media_dimensions.x),
 						has_calculated_media_value ? media_value
-												   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, vp_dimensions),
+											   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, layout_dimensions),
 						has_calculated_media_value))
 					all_match = false;
 				break;
 			case MediaQueryId::MinWidth:
-				if (value_less(float(vp_dimensions.x),
+				if (value_less(float(media_dimensions.x),
 						has_calculated_media_value ? media_value
-												   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, vp_dimensions),
+											   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, layout_dimensions),
 						has_calculated_media_value))
 					all_match = false;
 				break;
 			case MediaQueryId::MaxWidth:
-				if (value_greater(float(vp_dimensions.x),
+				if (value_greater(float(media_dimensions.x),
 						has_calculated_media_value ? media_value
-												   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, vp_dimensions),
+											   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, layout_dimensions),
 						has_calculated_media_value))
 					all_match = false;
 				break;
 			case MediaQueryId::Height:
-				if (!values_equal(float(vp_dimensions.y),
+				if (!values_equal(float(media_dimensions.y),
 						has_calculated_media_value ? media_value
-												   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, vp_dimensions),
+											   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, layout_dimensions),
 						has_calculated_media_value))
 					all_match = false;
 				break;
 			case MediaQueryId::MinHeight:
-				if (value_less(float(vp_dimensions.y),
+				if (value_less(float(media_dimensions.y),
 						has_calculated_media_value ? media_value
-												   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, vp_dimensions),
+											   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, layout_dimensions),
 						has_calculated_media_value))
 					all_match = false;
 				break;
 			case MediaQueryId::MaxHeight:
-				if (value_greater(float(vp_dimensions.y),
+				if (value_greater(float(media_dimensions.y),
 						has_calculated_media_value ? media_value
-												   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, vp_dimensions),
+											   : ComputeLength(property.second.GetNumericValue(), font_size, font_size, dp_ratio, layout_dimensions),
 						has_calculated_media_value))
 					all_match = false;
 				break;
 			case MediaQueryId::AspectRatio:
 				ratio = Vector2i(property.second.Get<Vector2f>());
-				if (vp_dimensions_i.x * ratio.y != vp_dimensions_i.y * ratio.x)
+				if (media_dimensions_i.x * ratio.y != media_dimensions_i.y * ratio.x)
 					all_match = false;
 				break;
 			case MediaQueryId::MinAspectRatio:
 				ratio = Vector2i(property.second.Get<Vector2f>());
-				if (vp_dimensions_i.x * ratio.y < vp_dimensions_i.y * ratio.x)
+				if (media_dimensions_i.x * ratio.y < media_dimensions_i.y * ratio.x)
 					all_match = false;
 				break;
 			case MediaQueryId::MaxAspectRatio:
 				ratio = Vector2i(property.second.Get<Vector2f>());
-				if (vp_dimensions_i.x * ratio.y > vp_dimensions_i.y * ratio.x)
+				if (media_dimensions_i.x * ratio.y > media_dimensions_i.y * ratio.x)
 					all_match = false;
 				break;
 			case MediaQueryId::Resolution:
@@ -157,7 +159,7 @@ bool StyleSheetContainer::UpdateCompiledStyleSheet(const Context* context)
 			case MediaQueryId::Orientation:
 				// Landscape (x > y) = 0
 				// Portrait (x <= y) = 1
-				if ((vp_dimensions.x <= vp_dimensions.y) != property.second.Get<bool>())
+				if ((media_dimensions.x <= media_dimensions.y) != property.second.Get<bool>())
 					all_match = false;
 				break;
 			case MediaQueryId::Theme:

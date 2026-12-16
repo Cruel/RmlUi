@@ -46,6 +46,22 @@ public:
 	/// @return The current dimensions of the context.
 	Vector2i GetDimensions() const;
 
+	/// Overrides the dimensions used to evaluate media-query width, height, aspect-ratio, and orientation.
+	/// @param[in] dimensions The dimensions used for media-query evaluation.
+	void SetMediaQueryDimensions(Vector2i dimensions);
+	/// Clears the media-query dimension override.
+	void ClearMediaQueryDimensions();
+	/// Returns the dimensions used for media-query evaluation.
+	/// @return The override dimensions when present, otherwise the ordinary context dimensions.
+	Vector2i GetMediaQueryDimensions() const;
+
+	/// Changes the scale factor applied to computed text metrics.
+	/// @param[in] scale The new text scale factor of the context.
+	void SetTextScaleFactor(float scale);
+	/// Returns the scale factor applied to computed text metrics.
+	/// @return The current text scale factor of the context.
+	float GetTextScaleFactor() const;
+
 	/// Changes the ratio of the 'dp' unit to the 'px' unit.
 	/// @param[in] dp_ratio The new density-independent pixel ratio of the context.
 	void SetDensityIndependentPixelRatio(float dp_ratio);
@@ -299,6 +315,9 @@ protected:
 private:
 	String name;
 	Vector2i dimensions;
+	Vector2i media_query_dimensions;
+	bool has_media_query_dimensions = false;
+	float text_scale_factor = 1.f;
 	float density_independent_pixel_ratio = 1.f;
 	String documents_base_tag = "body";
 
@@ -423,6 +442,9 @@ private:
 	void GenerateKeyModifierEventParameters(Dictionary& parameters, int key_modifier_state);
 	// Builds the parameters for a drag event.
 	void GenerateDragEventParameters(Dictionary& parameters);
+
+	// Dirties media-query state for every document in this context.
+	void DirtyMediaQueries();
 
 	// Releases all unloaded documents pending destruction.
 	void ReleaseUnloadedDocuments();

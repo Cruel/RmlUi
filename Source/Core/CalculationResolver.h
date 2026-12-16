@@ -16,6 +16,7 @@ struct CalculationResolverContext {
 	Vector2f viewport_dimensions = {};
 	float dp_ratio = 1.f;
 	RelativeTarget relative_target = RelativeTarget::None;
+	float length_scale_factor = 1.f;
 };
 
 struct ResolvedCalculation {

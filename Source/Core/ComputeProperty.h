@@ -13,7 +13,7 @@ float ComputeLength(NumericValue value, float font_size, float document_font_siz
 float ComputeAngle(NumericValue value);
 
 float ComputeFontsize(const Property* property, const Style::ComputedValues& values, const Style::ComputedValues* parent_values,
-	const Style::ComputedValues* document_values, float dp_ratio, Vector2f vp_dimensions);
+	const Style::ComputedValues* document_values, float dp_ratio, Vector2f vp_dimensions, float text_scale_factor);
 
 bool ComputeDefiniteLength(const Property* property, float font_size, float document_font_size, float dp_ratio, Vector2f vp_dimensions,
 	float& result);
@@ -24,7 +24,8 @@ String ComputeFontFamily(String font_family);
 
 Style::Clip ComputeClip(const Property* property);
 
-Style::LineHeight ComputeLineHeight(const Property* property, float font_size, float document_font_size, float dp_ratio, Vector2f vp_dimensions);
+Style::LineHeight ComputeLineHeight(
+	const Property* property, float font_size, float document_font_size, float dp_ratio, Vector2f vp_dimensions, float text_scale_factor);
 
 Style::VerticalAlign ComputeVerticalAlign(const Property* property, float line_height, float font_size, float document_font_size, float dp_ratio,
 	Vector2f vp_dimensions);
